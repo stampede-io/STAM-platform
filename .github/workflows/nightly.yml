@@ -38,8 +38,8 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 20
-          cache: npm
-          cache-dependency-path: ${{ runner.workspace }}/STAM-frontend/package-lock.json
+          # No npm cache: setup-node only hashes lockfiles inside GITHUB_WORKSPACE,
+          # and STAM-frontend is cloned beside it.
 
       - name: Install dependencies
         working-directory: ${{ runner.workspace }}/STAM-frontend
@@ -51,8 +51,11 @@ jobs:
 
       - name: Run Playwright tests
         # The compose stack serves the SPA on :5173 (CI=true skips Playwright's own dev server).
+        # chromium + integration are fully mocked; `real` (journey.spec.ts) drives the actual stack.
         working-directory: ${{ runner.workspace }}/STAM-frontend
-        run: npx playwright test --project=chromium --project=integration
+        env:
+          RUN_REAL_E2E: "1"
+        run: npx playwright test --project=chromium --project=integration --project=real
 
       # upload-artifact rejects '..' in paths, so use runner.workspace (the checkout's parent).
       - name: Upload test results
