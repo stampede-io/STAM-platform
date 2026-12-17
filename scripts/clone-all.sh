@@ -11,7 +11,7 @@ for repo in "${REPOS[@]}"; do
   url="https://github.com/$ORG/$repo.git"
   if [ -d "$repo" ]; then
     echo "$repo already exists, skipping"
-  elif [ -n "$BRANCH" ] && git ls-remote --exit-code --heads "$url" "$BRANCH" >/dev/null; then
+  elif [ -n "$BRANCH" ] && git ls-remote --exit-code "$url" "refs/heads/$BRANCH" >/dev/null; then
     git clone --branch "$BRANCH" "$url"
   else
     [ -n "$BRANCH" ] && echo "$repo has no $BRANCH branch, using its default"
