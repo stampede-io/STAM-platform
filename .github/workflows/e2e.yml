@@ -27,7 +27,11 @@ jobs:
       - name: Clone service repos
         # From the parent dir (runner.workspace), so they land beside STAM-platform where
         # compose's ../../STAM-* build contexts expect them, not inside the checkout.
-        run: cd .. && bash STAM-platform/scripts/clone-all.sh "${{ github.ref_name }}"
+        # Via env, not ${{ }} in the script: a dispatched run can name any
+        # branch, and an interpolated name would be executed as shell.
+        env:
+          BRANCH: ${{ github.ref_name }}
+        run: cd .. && bash STAM-platform/scripts/clone-all.sh "$BRANCH"
 
       - name: Start compose stack
         env:
@@ -40,9 +44,15 @@ jobs:
         timeout-minutes: 15
 
       - name: Health checks
+        # Every service from the host, through its published port. --wait
+        # only proves the container healthchecks; this proves the ports too.
         run: |
-          curl -f http://localhost:8081/actuator/health
-          curl -f http://localhost:8082/actuator/health
+          for svc in catalog:8081 booking:8082 payment:8083 identity:8084 gateway:8085 notification:8086; do
+            echo "== ${svc%%:*}"
+            curl -sf "http://localhost:${svc##*:}/actuator/health"
+            echo
+          done
+          curl -sf -o /dev/null http://localhost:5173/ && echo "== frontend: SPA served on :5173"
           echo "Smoke check passed"
 
       - uses: actions/setup-node@v4
