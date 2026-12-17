@@ -8,7 +8,7 @@
 [![identity CI](https://github.com/stampede-io/STAM-identity/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/stampede-io/STAM-identity/actions/workflows/ci.yml?query=branch%3Amain)
 [![gateway CI](https://github.com/stampede-io/STAM-gateway/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/stampede-io/STAM-gateway/actions/workflows/ci.yml?query=branch%3Amain)
 [![frontend CI](https://github.com/stampede-io/STAM-frontend/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/stampede-io/STAM-frontend/actions/workflows/ci.yml?query=branch%3Amain)
-[![Nightly E2E](https://github.com/stampede-io/STAM-platform/actions/workflows/nightly.yml/badge.svg)](https://github.com/stampede-io/STAM-platform/actions/workflows/nightly.yml)
+[![E2E](https://github.com/stampede-io/STAM-platform/actions/workflows/e2e.yml/badge.svg?branch=Dev)](https://github.com/stampede-io/STAM-platform/actions/workflows/e2e.yml)
 [![release](https://img.shields.io/badge/release-v0.2.0-blue)](https://github.com/stampede-io/STAM-platform/releases/tag/v0.2.0)
 
 > **Nightly E2E is currently red** — two known workflow bugs (compose build-context path and a missing dev server in CI), not product regressions. Tracked for Sprint 3.
@@ -280,7 +280,7 @@ Each service is its own git repo under the [`stampede-io`](https://github.com/st
 | [STAM-payment](https://github.com/stampede-io/STAM-payment) | Stripe test-mode payment service, idempotency keys, saga command consumer |
 | [STAM-notification](https://github.com/stampede-io/STAM-notification) | Idempotent Kafka consumer for booking emails |
 | [STAM-frontend](https://github.com/stampede-io/STAM-frontend) | React + Vite + TS SPA — seat map, checkout, PKCE auth |
-| **STAM-platform** *(this repo)* | Compose dev env, config repo, ADRs, load tests, Helm/Terraform (Sprint 3), nightly e2e |
+| **STAM-platform** *(this repo)* | Compose dev env, config repo, ADRs, load tests, Helm/Terraform (Sprint 3), e2e on every merge to Dev/main |
 | [STAM-gitops](https://github.com/stampede-io/STAM-gitops) | ArgoCD source of truth — app-of-apps, staging/prod manifests (Sprint 3) |
 
 ## Infrastructure (Sprint 3)
