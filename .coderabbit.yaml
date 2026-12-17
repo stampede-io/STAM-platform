@@ -42,8 +42,9 @@ reviews:
         default password committed rather than referenced; (4) a new Kafka
         topic created in kafka-init without a producer AND a consumer - the
         notifications.requests topic is already orphaned this way; (5) build
-        contexts using ../../ paths - these resolve differently in CI than
-        locally and are the cause of the nightly workflow failure.
+        contexts other than ../../STAM-<svc> - compose expects the service
+        repos cloned beside STAM-platform, which is how e2e.yml lays them out
+        (STAM-458).
 
     - path: "compose-dev/.env.example"
       instructions: >
@@ -52,20 +53,20 @@ reviews:
         placeholder. Flag a variable removed here that is still referenced by
         docker-compose.yml.
 
-    - path: ".github/workflows/nightly.yml"
+    - path: ".github/workflows/e2e.yml"
       instructions: >
-        KNOWN BROKEN - this workflow has failed every night since it landed,
-        for two independent reasons. (1) scripts/clone-all.sh clones into the
-        workspace root, but compose build contexts are ../../STAM-<svc>, which
-        resolves one level too high in CI - the error is "unable to prepare
-        context: path .../STAM-payment not found". (2) The Playwright job sets
-        CI=true globally, which makes playwright.config.ts skip its webServer,
-        and nothing else starts Vite, so every test fails with
-        ERR_CONNECTION_REFUSED. If a PR touches this file, check whether it
-        fixes those and flag a change that leaves them open. Also flag that
-        the smoke job only health-checks catalog (8081) and booking (8082)
-        while seven services now run - a smoke test that ignores five services
-        is not a smoke test.
+        Full-platform e2e, run on merges to Dev/main (STAM-459) - pushes here
+        and workflow_dispatch from each service repo's trigger-e2e.yml. Flag:
+        (1) a scheduled trigger reintroduced without discussion; (2) cloning
+        anywhere but the checkout's parent (cd .. before clone-all.sh), which
+        breaks compose's ../../STAM-<svc> contexts; (3) clone-all.sh called
+        without the branch under test; (4) Playwright moved out of the job
+        that runs the compose stack - CI=true makes playwright.config.ts skip
+        its own webServer, so the stack is what serves :5173; (5) dropping
+        the `real` project, the only spec that exercises the actual stack;
+        (6) setup-node `cache: npm` pointed at the frontend lockfile, which
+        sits outside GITHUB_WORKSPACE and fails the step. Also flag that the
+        health checks still cover only catalog (8081) and booking (8082).
 
     - path: "docs/adr/**"
       instructions: >

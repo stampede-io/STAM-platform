@@ -1,15 +1,25 @@
-name: nightly-e2e
+name: e2e
+# Full-platform e2e on every merge (STAM-459): pushes to Dev/main here, and
+# workflow_dispatch from each service repo's trigger-e2e.yml with ref set to
+# the branch that was pushed. Either way github.ref_name is the branch under
+# test, and every repo is cloned at it.
 on:
-  schedule:
-    - cron: '0 1 * * *'
+  push:
+    branches: [Dev, main]
   workflow_dispatch:
+
+# Merges landing minutes apart coalesce: a newer run supersedes the older one
+# for the same branch, since it tests a superset of the same changes.
+concurrency:
+  group: e2e-${{ github.ref_name }}
+  cancel-in-progress: true
 
 env:
   CI: true
 
 jobs:
   smoke:
-    name: Compose smoke check + Playwright E2E
+    name: Compose smoke check + Playwright E2E (${{ github.ref_name }})
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -17,7 +27,7 @@ jobs:
       - name: Clone service repos
         # From the parent dir (runner.workspace), so they land beside STAM-platform where
         # compose's ../../STAM-* build contexts expect them, not inside the checkout.
-        run: cd .. && bash STAM-platform/scripts/clone-all.sh
+        run: cd .. && bash STAM-platform/scripts/clone-all.sh "${{ github.ref_name }}"
 
       - name: Start compose stack
         env:
