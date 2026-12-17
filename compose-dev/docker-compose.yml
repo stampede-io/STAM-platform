@@ -11,6 +11,8 @@ services:
         condition: service_healthy
       kafka:
         condition: service_healthy
+      kafka-init:
+        condition: service_completed_successfully
     environment:
       SERVER_PORT: 8080
       SPRING_PROFILES_ACTIVE: dev
@@ -45,6 +47,8 @@ services:
     depends_on:
       catalog-db:
         condition: service_healthy
+      kafka-init:
+        condition: service_completed_successfully
     environment:
       SERVER_PORT: 8080
       SPRING_PROFILES_ACTIVE: dev
@@ -81,6 +85,8 @@ services:
         condition: service_healthy
       kafka:
         condition: service_healthy
+      kafka-init:
+        condition: service_completed_successfully
     environment:
       SERVER_PORT: 8080
       JAVA_TOOL_OPTIONS: "-XX:MaxMetaspaceSize=384m -Xmx768m"
@@ -116,6 +122,8 @@ services:
         condition: service_healthy
       kafka:
         condition: service_healthy
+      kafka-init:
+        condition: service_completed_successfully
     environment:
       SERVER_PORT: 8080
       JAVA_TOOL_OPTIONS: "-XX:MaxMetaspaceSize=384m -Xmx512m"
@@ -147,6 +155,8 @@ services:
         condition: service_healthy
       kafka:
         condition: service_healthy
+      kafka-init:
+        condition: service_completed_successfully
       mailhog:
         condition: service_started
     environment:
@@ -333,6 +343,10 @@ services:
       start_period: 30s
 
   kafka-init:
+    # One-shot: creates the topics and exits 0. The five Kafka services wait
+    # on service_completed_successfully, so they never start before their
+    # topics exist, and `docker compose up --wait` treats this exit as
+    # expected rather than failing the whole stack (STAM-458).
     image: apache/kafka:3.8.0
     depends_on:
       kafka:
